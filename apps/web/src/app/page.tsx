@@ -27,6 +27,16 @@ export default function LandingPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setIsAuthenticated(!!session);
+      if (session) {
+        router.push("/dashboard");
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsAuthenticated(!!session);
+      if (session) {
+        router.push("/dashboard");
+      }
     });
 
     // Apply Bugster vanilla light background to body temporarily
@@ -37,8 +47,9 @@ export default function LandingPage() {
       // Revert styles when unmounting
       document.body.style.backgroundColor = "";
       document.body.style.color = "";
+      subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#0D0D0D] flex flex-col justify-between selection:bg-emerald-500/30 font-sans antialiased">
